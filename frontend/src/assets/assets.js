@@ -76,7 +76,10 @@ import cross_icon from './cross_icon.png'
 import parcel_icon from './parcel_icon.png'
 import SBE_Logo from './SBE_Logo.png'
 import SBE_banner from './SBE_banner.png'
-import SBE_About from './SBE_About.png'
+import SBE_About from './SBE_About.png';
+import youtube from './youtube.png'
+import facebook from './facebook.png';
+import instagram from './instagram.png'
 
 export const assets = {
     logo,
@@ -100,7 +103,10 @@ export const assets = {
     parcel_icon,
     SBE_Logo,
     SBE_banner,
-    SBE_About
+    SBE_About,
+    youtube,
+    facebook,
+    instagram
 }
 
 export const products = [

@@ -6,8 +6,8 @@ import { FiMail, FiLock, FiArrowRight } from "react-icons/fi";
 import { motion } from "framer-motion";
 
 const Login = ({ setToken }) => {
-  const [email, setEmail] = useState("zudio_e-commerce@gmail.com");
-  const [password, setPassword] = useState("forvever@Zudio.co@");
+  const [email, setEmail] = useState("shreebalajienterpriseecom@gmail.com");
+  const [password, setPassword] = useState("TheShreeBalajiEcom");
   const [isLoading, setIsLoading] = useState(false);
 
   const onSubmitHandler = async (e) => {

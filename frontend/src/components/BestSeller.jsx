@@ -48,7 +48,7 @@ const BestSeller = () => {
   <div className="w-24 h-1 bg-gradient-to-r from-blue-600 to-green-500 mx-auto mt-8 rounded-full"></div>
 </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 gap-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6">
         {bestSeller.map((product) => (
           <ProductItem
             key={product._id}

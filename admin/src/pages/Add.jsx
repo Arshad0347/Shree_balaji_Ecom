@@ -47,7 +47,7 @@ const Add = ({ token }) => {
         },
       };
 
-      console.log(formData);
+      console.log(formData, "Error here");
       
 
       const response = await axios.post(

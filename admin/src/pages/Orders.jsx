@@ -55,24 +55,24 @@ const Orders = ({ token }) => {
   };
 
 
-  const downloadInvoice = async (id) => {
+ const downloadInvoice = async (id) => {
   try {
     const response = await axios.get(
       `${backendUrl}/api/order/pdf/${id}`,
       {
-        responseType: "blob", // IMPORTANT
+        responseType: "blob",
         headers: { token }
       }
     );
     const url = window.URL.createObjectURL(new Blob([response.data]));
     const link = document.createElement("a");
     link.href = url;
-    link.setAttribute("download", `order-${id}.pdf`);
+    link.setAttribute("download", `invoice-${id}.pdf`);
     document.body.appendChild(link);
     link.click();
     link.remove();
   } catch (error) {
-    console.log('download invoice Error',error.message);
+    console.log('download invoice Error', error.message);
     toast.error("Failed to download invoice");
   }
 };

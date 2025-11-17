@@ -23,7 +23,7 @@ const Contact = () => {
           </p>
           <p className="text-gray-500">
             Tel: (315) 154-0585 <br />
-            Email:adminecommerce@forever.com{" "}
+            Email:adminecommerce@balaji.com{" "}
           </p>
           <p className="font-semibold text-xl text-gray-600">
             Careers at Forever

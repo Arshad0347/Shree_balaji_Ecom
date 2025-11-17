@@ -18,62 +18,61 @@ const Product = () => {
   const [size, setSize] = useState("");
 
   // ------------------------
-  // ⭐ FRONTEND REVIEW SYSTEM
+  // ⭐ REVIEW SYSTEM STATE
   // ------------------------
   const [reviews, setReviews] = useState([]);
-
+  const [avgRating, setAvgRating] = useState(0);
+  const [totalReviews, setTotalReviews] = useState(0);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
 
-  const submitReview = async() => {
-  
+  const submitReview = async () => {
     if (!rating) {
       alert("Please select a rating");
       return;
     }
-   try {
+    try {
+      const response = await axios.post(
+        backendUrl + "/api/product/review/reviews",
+        { productId, rating, comment },
+        { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
+      );
 
-     const responce = await axios.post(backendUrl + "/api/product/review/reviews", {productId, rating, comment}, {headers:{Authorization:`Bearer ${localStorage.getItem("token")}`}}) ;
+      console.log(response);
 
-     console.log(responce )
+      if (!response.data.success) {
+        toast.error(response.data.message);
+        return;
+      }
 
-    if(!responce.data.success){
-      toast.error(responce.data.message)
-    } ;
+      // Refresh reviews after successful submission
+      await fetchReviews();
+      
+      setRating(0);
+      setComment("");
+      toast.success("Review submitted successfully!");
 
-    const newReview = {
-      rating,
-      comment,
-      user: "User",
-      date: new Date().toISOString(),
-    };
-
-    setReviews([newReview, ...reviews]);
-    setRating(0);
-    setComment("");
-
-   } catch (error) {
-    console.log('reviewError', error.message) ;
-    toast.error(error.message) ;
-   }
-
+    } catch (error) {
+      console.log('reviewError', error.message);
+      toast.error(error.response?.data?.message || "Failed to submit review");
+    }
   };
 
-  const fetchReviews = async() =>{
+  const fetchReviews = async () => {
     try {
-       const res = await axios.get(backendUrl + `/api/product/review/get/${productId}`,);
-      //  console.log(res)
+      const res = await axios.get(backendUrl + `/api/product/review/get/${productId}`);
+      console.log("Reviews response:", res.data);
 
-    if (res.data.success) {
-      setReviews(res.data.reviews);
-    }
-      
+      if (res.data.success) {
+        setReviews(res.data.reviews);
+        setAvgRating(res.data.avgRating);
+        setTotalReviews(res.data.totalReviews);
+      }
     } catch (error) {
-      console.log("fetchReiewError", error.message)
+      console.log("fetchReviewError", error.message);
+      toast.error("Failed to load reviews");
     }
-  }
-
- 
+  };
 
   const fetchProductData = useCallback(() => {
     try {
@@ -89,14 +88,22 @@ const Product = () => {
     }
   }, [productId, products]);
 
-
-  useEffect(()=>{
-    fetchReviews() ;
-  },[productId]);
+  useEffect(() => {
+    fetchReviews();
+  }, [productId]);
 
   useEffect(() => {
     fetchProductData();
   }, [fetchProductData]);
+
+  // Format date function
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
 
   if (loading) {
     return <div className="border-t pt-10">Loading...</div>;
@@ -126,13 +133,14 @@ const Product = () => {
                     mainImage === item ? "border-2 border-blue-500" : ""
                   }`}
                   onClick={() => setMainImage(item)}
+                  alt={`Product thumbnail ${index + 1}`}
                 />
               ))}
           </div>
 
           {/* Main Image */}
           <div className="w-full sm:w-[80%] h-auto max-h-[600px] rounded-lg shadow-md overflow-hidden">
-            <img className="w-full h-auto object-contain" src={mainImage} />
+            <img className="w-full h-auto object-contain" src={mainImage} alt="Main product" />
           </div>
         </div>
 
@@ -140,14 +148,18 @@ const Product = () => {
         <div className="flex-1">
           <h1 className="font-medium text-2xl mt-2">{productData.name}</h1>
 
-          {/* Static stars */}
+          {/* Dynamic rating display */}
           <div className="flex items-center gap-1 mt-2">
-            <img src={assets.star_icon} className="w-3.5" />
-            <img src={assets.star_icon} className="w-3.5" />
-            <img src={assets.star_icon} className="w-3.5" />
-            <img src={assets.star_icon} className="w-3.5" />
-            <img src={assets.star_dull_icon} className="w-3.5" />
-            <p className="pl-2">(122)</p>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <img 
+                key={star}
+                src={star <= avgRating ? assets.star_icon : assets.star_dull_icon} 
+                className="w-3.5" 
+                alt={star <= avgRating ? "Filled star" : "Empty star"}
+              />
+            ))}
+            <p className="pl-2">({totalReviews} reviews)</p>
+            <p className="pl-2 text-gray-600">Average: {avgRating ? avgRating.toFixed(1) : '0.0'}</p>
           </div>
 
           <p className="mt-5 text-3xl font-medium">
@@ -180,14 +192,13 @@ const Product = () => {
 
         <div className="flex">
           <b className="border px-5 py-3 text-sm">Description</b>
-          <p className="border px-5 py-3 text-sm">Reviews ({reviews?.length})</p>
+          <p className="border px-5 py-3 text-sm">Reviews ({totalReviews})</p>
         </div>
 
         {/* DESCRIPTION BOX */}
         <div className="border px-6 py-6 text-sm text-gray-500">
           <p>
-            An e-commerce website is an online platform that allows customers to
-            buy and sell products and services over the internet.
+            {productData.description || "No description available."}
           </p>
         </div>
 
@@ -201,13 +212,14 @@ const Product = () => {
               <span
                 key={star}
                 onClick={() => setRating(star)}
-                className={`cursor-pointer text-xl ${
+                className={`cursor-pointer text-2xl ${
                   star <= rating ? "text-yellow-500" : "text-gray-400"
                 }`}
               >
                 ★
               </span>
             ))}
+            <span className="ml-2 text-gray-600">{rating > 0 ? `${rating} star${rating > 1 ? 's' : ''}` : 'Select rating'}</span>
           </div>
 
           <textarea
@@ -220,7 +232,7 @@ const Product = () => {
 
           <button
             onClick={submitReview}
-            className="bg-black text-white px-5 py-2 mt-3 rounded"
+            className="bg-black text-white px-5 py-2 mt-3 rounded hover:bg-gray-800 transition-colors"
           >
             Submit Review
           </button>
@@ -228,30 +240,36 @@ const Product = () => {
 
         {/* SHOW REVIEWS */}
         <div className="mt-8">
-          <h3 className="font-medium text-lg mb-4">Customer Reviews</h3>
+          <h3 className="font-medium text-lg mb-4">Customer Reviews ({totalReviews})</h3>
 
-          {reviews?.length === 0 && <p>No reviews yet.</p>}
+          {reviews?.length === 0 && (
+            <p className="text-gray-500 text-center py-8">No reviews yet. Be the first to review this product!</p>
+          )}
 
-          {reviews?.map((r, index) => (
-    
+          {reviews?.map((review, index) => (
             <div key={index} className="border p-4 rounded-md mb-3 bg-gray-50">
-              <div className="flex gap-1 text-yellow-500">
-                {"★".repeat(r.rating)}
-                {"★".repeat(5 - r.rating).replaceAll("★", "☆")}
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="flex gap-1 text-yellow-500 text-lg">
+                    {"★".repeat(review.rating)}
+                    {"☆".repeat(5 - review.rating)}
+                  </div>
+                  <h3 className="font-medium mt-1">
+                    {review.userName || review.userId?.name || "Anonymous"}
+                  </h3>
+                </div>
+                <p className="text-xs text-gray-500">
+                  {review.formattedDate || formatDate(review.date || review.updatedAt)}
+                </p>
               </div>
-
-              <p className="text-sm mt-1">{r.comment}</p>
-              <h3>Name : <span className="text-sm mt-1">{r.userId?.name}</span></h3>
-
-              <p className="text-xs text-gray-500 mt-1">
-                {r.user} — {new Date(r.updatedAt).toDateString()}
-              </p>
+              
+              <p className="text-sm mt-2 text-gray-700">{review.comment}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* RELATED */}
+      {/* RELATED PRODUCTS */}
       <RelatedProducts
         category={productData.category}
         subCategory={productData.subCategory}
